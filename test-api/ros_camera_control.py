@@ -66,7 +66,7 @@ class CameraConn:
         '''
         set_camera_info_msg = self._createRosCallServiceMessage(
             "/get_camera_info",
-            "custom_srvs/srv/SetCameraInfo",
+            "custom_srvs/srv/GetCameraInfo",
             {}
         )
         self.ws.send(set_camera_info_msg)
