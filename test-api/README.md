@@ -6,7 +6,7 @@ This directory collects scripts and examples that help customers and integrators
 
 - Python 3.10 or newer
 - `websocket-client`
-- Network access to the camera's ROS WebSocket bridge at 192.168.42.1 on TCP port `9090`
+- The camera must be running the most recent firmware version (4.8.1)
 
 Install dependencies from the repository root:
 
