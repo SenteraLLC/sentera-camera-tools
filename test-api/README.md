@@ -2,18 +2,32 @@
 
 This directory collects scripts and examples that help customers and integrators explore Sentera camera APIs and integrate camera functionality into their projects. Each entry below summarizes the script's purpose and quick-start requirements; add a new entry here as additional test APIs are added.
 
+## Requirements
+
+- Python 3.10 or newer
+- `websocket-client`
+- Network access to the camera's ROS WebSocket bridge at 192.168.42.1 on TCP port `9090`
+
+Install dependencies from the repository root:
+
+```sh
+python -m pip install -r test-api/requirements.txt
+```
+
+The script does not require a local ROS installation.
+
 ## Available test APIs
 
 | Script | Purpose | Requirements / notes |
 | --- | --- | --- |
-| [`ros_camera_control.py`](ros_camera_control.py) | Interactive camera control example. Connects to the camera's ROS bridge over WebSocket and demonstrates topic subscriptions, advertisements and publishing, service calls, capture sessions, image capture, and calibration. | Python 3, `websocket-client`, and network access to the camera's bridge on port `9090`. Defaults to `ws://192.168.42.1:9090`. |
+| [`ros_camera_control.py`](ros_camera_control.py) | Interactive camera control example. Connects to the camera's ROS bridge over WebSocket and demonstrates topic subscriptions, advertisements and publishing, service calls, capture sessions, image capture, and calibration. | Python 3.10+, `websocket-client`, and network access to the camera's bridge on port `9090`. Defaults to `ws://192.168.42.1:9090`. |
 
 ## Quick start: ros_camera_control.py
 
 Run from the repository root:
 
 ```sh
-python -m pip install websocket-client
+python -m pip install -r test-api/requirements.txt
 python test-api/ros_camera_control.py
 ```
 
