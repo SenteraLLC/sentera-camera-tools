@@ -40,11 +40,13 @@ class CameraConn:
     help_spacing:int = 32
     verbose_mode: bool = False
     camera_info: dict = {}
+    rgb_save_raw: bool = False
 
     def __init__(self, verbose_mode: bool):
         self.verbose_mode = verbose_mode
         self.connectToCamera()
         self._setCameraInfo()
+        self._setRgbFileFormat()
         self.in_session = self.checkIfSessionActive()
 
     @property
@@ -66,7 +68,7 @@ class CameraConn:
         '''
         set_camera_info_msg = self._createRosCallServiceMessage(
             "/get_camera_info",
-            "custom_srvs/srv/SetCameraInfo",
+            "custom_srvs/srv/GetCameraInfo",
             {}
         )
         self.ws.send(set_camera_info_msg)
@@ -96,6 +98,30 @@ class CameraConn:
                 new_band.band_cwl = imager["band_cwl"][0]
                 new_band.band_fwhm = imager["band_fwhm"][0]
             self.camera_info[band_name] = new_band
+
+    def _setRgbFileFormat(self) -> None:
+        '''
+        Private helper function to query the imagers node for its RGB save mode
+        and set whether raw (DNG) or JPEG RGB images are being stored
+        '''
+        get_params_msg = self._createRosCallServiceMessage(
+            "/imagers/get_parameters",
+            "rcl_interfaces/srv/GetParameters",
+            {"names": ["storage.save_raw"]}
+        )
+        self.ws.send(get_params_msg)
+
+        result = self.readFromWs()
+        while result.get("service") != "/imagers/get_parameters":
+            result = self.readFromWs()
+
+        # Only the 65MP declares storage.save_raw; 6X models return no values
+        values = result.get("values")
+        param_list = values.get("values", []) if isinstance(values, dict) else []
+        if result.get("result") and param_list and param_list[0].get("type") == 1:
+            self.rgb_save_raw = param_list[0]["bool_value"]
+        else:
+            self.rgb_save_raw = False
 
     def _createMessage(self, op: str, **payload) -> str:
         '''
@@ -338,11 +364,12 @@ class CameraConn:
         capture_id (int): The ID of the captured image
         '''
         print("new image location for capture ID:", capture_id)
+        rgb_ext = "dng" if self.rgb_save_raw else "jpg"
         for band_name, band_info in self.camera_info.items():
             if band_name != "rgb":
                 print(f"/data/snapshots/{self.session_name}/{band_info.id}-{band_name}-{band_info.band_cwl}-{band_info.band_fwhm}/IMG_{str(capture_id).rjust(4, '0')}.tif")
             else:
-                print(f"/data/snapshots/{self.session_name}/{band_name}/IMG_{str(capture_id).rjust(4, '0')}.jpg")
+                print(f"/data/snapshots/{self.session_name}/{band_name}/IMG_{str(capture_id).rjust(4, '0')}.{rgb_ext}")
 
     def _listenForCaptureEvents(self, t_event: threading.Event):
         '''
