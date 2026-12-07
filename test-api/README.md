@@ -6,7 +6,9 @@ This directory collects scripts and examples that help customers and integrators
 
 - Python 3.10 or newer
 - `websocket-client`
-- The camera must be running the most recent firmware version (4.8.1)
+- The camera must be running the most recent firmware version. New firmware can be found in the following locations.
+    - 65R -> https://support.senterasensors.com/65r-sensor-user-guide/65r-sensor/firmware-update/latest-version
+    - 6X  -> https://support.senterasensors.com/home/6x-series-sensors-user-guide/6x-series-sensors/firmware-update/latest-version
 
 Install dependencies from the repository root:
 

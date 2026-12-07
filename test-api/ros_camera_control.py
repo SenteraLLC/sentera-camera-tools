@@ -62,9 +62,6 @@ class CameraConn:
     def _setCameraInfo(self) -> None:
         '''
         Private helper function to set camera information
-
-        Parameters:
-        camera_info (dict): dictionary containing camera information to be set
         '''
         set_camera_info_msg = self._createRosCallServiceMessage(
             "/get_camera_info",
@@ -87,13 +84,12 @@ class CameraConn:
         '''
         for imager in result["values"]["imagers"]:
             new_band = self.BandInfo()
-            band_name = ""
             if imager["type"] == "RGB":
-                new_band.type = imager["type"]
+                new_band.type = "RGB"
                 band_name = "rgb"
             else:
                 new_band.id = imager["imager_rig_id"]
-                new_band.type = "Mono"
+                new_band.type = "Thermal" if imager["type"] == "Thermal" else "Mono"
                 band_name = imager["band_name"][0]
                 new_band.band_cwl = imager["band_cwl"][0]
                 new_band.band_fwhm = imager["band_fwhm"][0]
